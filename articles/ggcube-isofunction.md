@@ -3,14 +3,14 @@ title: "R言語で立体を描く"
 emoji: "⛲"
 type: "tech"
 topics: ["r", "ggplot", "ggplot2"]
-published: false
+published: true
 ---
 
-これは[R言語アドカレ 2026](https://qiita.com/advent-calendar/2026/rlang)のN日目の記事です。2026年に見つけておもしろいと思ったパッケージを使いながら「R言語らしい」書き方で立体を描画してみます。
+これは[R言語 Qiita Advent Calendar 2026](https://qiita.com/advent-calendar/2026/rlang)の10日目の記事です。2026年に見つけておもしろいと思ったパッケージを使いながら「R言語らしい」書き方で立体を描画してみます。
 
 ## ggcubeで等値面を描く
 
-[matthewkling/ggcube](https://github.com/matthewkling/ggcube)は、ggplot2っぽい記法で3次元のグラフを描くことができるパッケージです。v0.1.0は2026年5月ころにリリースされ、この記事を書いている時点でv0.3.0がCRANにリリースされています。
+[matthewkling/ggcube](https://github.com/matthewkling/ggcube)は、ggplot2っぽい記法で3次元のグラフを描くことができるパッケージです。v0.1.0は2026年5月ころにリリースされており、この記事を書いている時点ではv0.3.0がCRANに公開されています。
 
 ggcubeと[orijitghosh/ggsketch](https://github.com/orijitghosh/ggsketch/)は、今年個人的にとくにおもしろいと感じたパッケージです。使い方はここでは詳しく紹介しないので、気になった人はそれぞれのパッケージのマニュアルを読んで確認してください。
 
@@ -53,9 +53,9 @@ ggplot(dat) +
 
 上のコードでは、`geom_isosurface_3d(levels = 0)`としているので、`value`が0になっている点から等値面を描き出しています。点群からメッシュをつくっている手法はマーチングキューブ法というやつで、実装としては[shwilks/rmarchingcubes](https://github.com/shwilks/rmarchingcubes)が使われているようです。
 
-## SDFの描画
+## SDF（Signed Distance Function）
 
-ggube v0.3.0.9000には、`geom_function_3d()`の等値面バージョンである`geom_isofunction_3d()`も追加されています。これを使いながら、もうすこし遊んでみましょう。
+ggcube v0.3.0.9000には、`geom_function_3d()`の等値面バージョンである`geom_isofunction_3d()`も追加されています。これを使いながら、もうすこし遊んでみましょう。
 
 先ほど書いた`sd_sphere()`は、SDF（Signed Distance Function）と呼ばれるものです。SDFというのは、空間内の任意の座標 (x, y, z) を受け取って、図形の表面までの符号付き距離を返す関数のことをいいます。
 
@@ -125,7 +125,7 @@ gp3 <-
 
 ![SDFのブーリアン演算](https://static.zenn.studio/user-upload/1a1ba466fb83-20261202.png)
 
-これだけだと「だから何？」という感じですが、この性質を使うと、たとえば次のように、「モヤっとボール」から互いに直行する円柱をくりぬくといった操作を比較的簡単に記述することができます。
+これだけだと「だから何？」という感じですが、この性質を使うと、たとえば次のように、「モヤっとボール」から互いに直交する円柱をくりぬくといった操作を比較的簡単に記述することができます。
 
 ```r
 ggplot() +
@@ -161,13 +161,13 @@ ggplot() +
 
 ![マンデルブロ集合](https://static.zenn.studio/user-upload/cd886fa56088-20261202.png)
 
-もっとも、これの計算にヒントを得て考案されたというだけで、両者にとくに深い数学的な関わりがあるわけではないっぽいです。何なのかは私には説明できないので、興味がある人は自分で調べてください。
+もっとも、マンデルバルブは、考えられうるマンデルブロ集合の自然な拡張のひとつとして考案されたというだけで、両者にすごく深遠な数学的な関わりがあるわけではないっぽいです。何なのかは私には説明できないので、興味がある人は自分で調べてください。
 
 3次元空間上にある任意の点からマンデルバルブの表面までの距離は、次の距離推定関数（Distance Estimators, DEs）によって計算できます。
 
 $$d \approx \frac{r \log r}{2dr}$$
 
-ここで`dr`は反復計算と並行して更新する微分（勾配）に相当する量です。なお、これはSDFとは違うもので、図形の内部の点から計算しても負の距離になるわけではありません。といっても、なぜこれで距離推定になるのかはやはり私には理解できないので、興味がある人はコードと照らしながら自分で調べて察してください。
+ここで`dr`は反復計算と並行して更新する微分（勾配）に相当する量です。なお、これはSDFとは違うもので、図形の内部の点から計算しても負の距離になるわけではありません。といっても、なぜこれで距離推定になるのかは私には理解できていないので、興味がある人はコードと照らしながら自分で調べて察してください。
 
 実際にマンデルバルブの距離推定をRコードとして書くと、次のような感じになります。
 
@@ -321,7 +321,7 @@ aznyan::write_animation(rasengan::pingpong(imgs), "bulb-anim.webp", delay = 1/6)
 
 結果はこんな感じです。キモくてかわいいですね。
 
-![等値面を変化させたアニメーション](https://static.zenn.studio/user-upload/2ac13d4f5ac4-20261202.webp)
+![等値面の水準を変化させたアニメーション](https://static.zenn.studio/user-upload/2ac13d4f5ac4-20261202.webp)
 
 ## まとめ
 
